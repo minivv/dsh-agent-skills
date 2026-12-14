@@ -5,7 +5,7 @@
  *
  * @module dsh-agent-skills/client/types
  */
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
     interface LocaleNamespaceMap {
         "agent-skills": "nav" | "title" | "subtitle" | "takeoverTitle" | "takeoverDescription" | "takeoverEnabledTitle" | "takeoverEnabledDescription" | "takeoverRestartDescription" | "takeoverDisableRestartDescription" | "takeoverPartialDescription" | "takeoverUnavailableDescription" | "takeoverReadOnlyDescription" | "takeoverAction" | "takeoverDisableAction" | "restartDsh" | "restartingDsh" | "restartFailed" | "restartTimeout" | "searchPlaceholder" | "sources" | "validCount" | "missingCount" | "addDir" | "rescan" | "collapseAll" | "expandAll" | "dirTagUser" | "dirTagBuiltin" | "validSkills" | "viewSkills" | "hideSkills" | "noSkillsInDir" | "dirMissing" | "enabledLabel" | "enabledStats" | "refreshPending" | "refreshPage" | "noSkills" | "noMatch" | "tagCustom" | "tagGlobal" | "tagBuiltin" | "expand" | "collapse" | "loading" | "errorLoad" | "errorSave" | "addDirPlaceholder" | "addConfirm" | "addCancel" | "removeDir" | "autoBadge" | "enabled" | "disabled" | "emptyDirs";
     }

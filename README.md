@@ -15,6 +15,7 @@
 - 自动扫描 `~/.agents/skills`、`~/.claude/skills`、`~/.codex/skills`、`~/.config/opencode/skills` 和 `~/.gemini/skills`
 - 支持自定义技能目录
 - 按目录或单个技能启停
+- 多个 preset 重复上报同一技能时按「目录 + 技能名」自动去重，列表和计数只显示一次
 - 搜索、查看描述并监听技能文件变化
 - 不修改原始 `SKILL.md`
 
@@ -28,7 +29,7 @@ dsh plugin --profile web add dsh-agent-skills
 
 安装后打开「设置 → Agent Skills」，点击「开启接管 DSH 技能」，再点击「重启 DSH」。
 
-> 兼容性：dsh `0.1.x`（含 0.1.7-rc）与 `0.2.0-rc.1` 起的 0.2.x 都可以用。
+> 兼容性：dsh `0.1.x`（含 0.1.7-rc）、`0.2.x` 与 `0.3.0-rc.1` 起的 0.3.x 都可以用。
 
 ### DSH 插件市场
 
@@ -104,10 +105,12 @@ npm pack --dry-run
 
 ## 兼容性
 
-同一个版本同时支持 DSH 的两条发布线（`0.1.5-rc.*` 与 `0.1.6-alpha.*`，以及更早的 `0.1.0-rc.*`）：
+同一个版本同时支持 DSH 的多条发布线（`0.1.x`、`0.2.x` 与 `0.3.x`，含各条线的 rc / alpha 版本）：
 
 - wire codec 同时提供旧版读取的 `schema` 和新版要求的 `create()`，客户端与宿主两面共用同一张描述表；
-- 宿主提供的 `@deepseek-ai/*` 依赖按名字解析，`peerDependencies` 只是兼容区间声明，不会把旧版依赖装进你的 profile。
+- 宿主提供的 `@deepseek-ai/*` 依赖按名字解析，`engines.dsh` 与 `peerDependencies` 只是兼容区间声明，不会把旧版依赖装进你的 profile；
+- 客户端构建使用 React 19 类型并保持 React 18/19 运行时兼容，适配 DSH 0.3 起 Web 客户端的 React 19 运行时；
+- 设置页按「目录 + 技能名」聚合来自各个 preset provider 的上报，同一技能不会随挂载的 preset 数量重复显示。
 
 「开启接管 DSH 技能」会自动识别 preset 的三种历史布局，不需要手动指定路径：
 
@@ -115,13 +118,14 @@ npm pack --dry-run
 | --- | --- |
 | 早期（`config/agent-presets`） | `<@deepseek-ai/dsh>/config/agent-presets/<id>/agent.cordis.yml` |
 | `0.1.0` ~ `0.1.6-alpha`（`dsh-agent-presets` 包） | `<@deepseek-ai/dsh-agent-presets>/presets/<id>/agent.cordis.yml` |
-| `0.1.7-rc.2` 起（`dsh-web-app` 包） | `<@deepseek-ai/dsh-web-app>/presets/<id>.patch.yml` |
+| `0.1.7-rc.2` 起（`dsh-web-app` 包，含 0.3.x 的 `@deepseek-ai/dsh-agent-preset` 嵌套 `config.plugins` 布局） | `<@deepseek-ai/dsh-web-app>/presets/<id>.patch.yml` |
 
 其他行为约定：
 
 - preset 包的解析始终优先「正在使用的那份」：升级 DSH 后常见的 `dsh-agent-presets` 残留即使与 `dsh-web-app` 同级共存，也不会被误选中改写；
 - Windows 与 POSIX 同等支持，路径比较统一按平台归一化后判定；
 - 接管只改写 `skill-filesystem` 行的 `name`，preset 行自带的 `config`（例如 `cordis` preset 的 `customSkillDirs`）保持原样，并且仍会被接管后的 provider 扫描；
+- 0.3.0 起 preset 内的插件行嵌套在 `@deepseek-ai/dsh-agent-preset` 的 `config.plugins` 中，接管与恢复保持原有缩进、`!!js` 表达式和其他插件行不变；
 - 不含 `skill-filesystem` 行的 preset（如 `minimal`）不会被改动；
 - 「接管」需要改写 DSH 安装目录中的 preset 文件。若 DSH 把运行时封装在只读归档里（例如 Electron 桌面版的 `app.asar`），设置页会直接说明当前安装不支持接管，而不是在点击后报错；这类安装请改用 npm 安装的 dsh，或等待桌面版适配。
 

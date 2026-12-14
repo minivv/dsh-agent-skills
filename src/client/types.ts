@@ -5,7 +5,7 @@
  *
  * @module dsh-agent-skills/client/types
  */
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
   interface LocaleNamespaceMap {
     "agent-skills":
       | "nav"

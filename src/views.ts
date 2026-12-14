@@ -99,59 +99,48 @@ export async function buildView(ctx: Context, state: AgentSkillsState): Promise<
   // counted).
   const registry = registryOf(ctx.skills);
   const collected = await collectAllLayers(registry, {}, ctx.logger, PROVIDER_NAME);
-  const rawByDir = new Map<string, number>();
+  // Every agent preset mounts its own skill-filesystem provider, so the same
+  // skill can be reported once per preset. Aggregate by directory + skill
+  // name so the settings page lists each skill once and counts unique names.
+  const skillsByDir = new Map<string, Array<{ name: string; description: string }>>();
+  const seenByDir = new Map<string, Set<string>>();
+  const pushSkill = (dirPath: string, name: string, description: string) => {
+    const seen = seenByDir.get(dirPath) ?? new Set<string>();
+    if (seen.has(name)) return;
+    seen.add(name);
+    seenByDir.set(dirPath, seen);
+    const list = skillsByDir.get(dirPath) ?? [];
+    list.push({ name, description });
+    skillsByDir.set(dirPath, list);
+  };
   for (const entry of collected.entries) {
     const dir = rootFor(
       entry.candidate.resourceBase?.kind === "directory" ? entry.candidate.resourceBase.path : entry.candidate.path,
       roots
     );
     if (dir === undefined) continue;
-    rawByDir.set(dir.path, (rawByDir.get(dir.path) ?? 0) + 1);
+    pushSkill(dir.path, entry.candidate.name, entry.candidate.description);
   }
   for (const dir of state.dirs) {
     const { scanRoot } = await import("./scan.js");
     const scanned = await scanRoot(dir.path, ctx.logger);
-    rawByDir.set(scanned.path, scanned.skills.length);
+    for (const skill of scanned.skills) {
+      pushSkill(scanned.path, skill.name, skill.description);
+    }
   }
   // The host can render before a preset-scoped filesystem provider exists.
   // Fill only missing roots so a live provider remains the source of truth.
   for (const root of builtin) {
-    if (rawByDir.has(root.path)) continue;
-    const scanned = await scanRoot(root.path, ctx.logger);
-    rawByDir.set(scanned.path, scanned.skills.length);
-  }
-
-  // Undeduplicated per-directory skill lists (the "查看技能" expansion).
-  const skillsByDir = new Map<string, Array<{ name: string; description: string }>>();
-  for (const entry of collected.entries) {
-    const dir = rootFor(
-      entry.candidate.resourceBase?.kind === "directory" ? entry.candidate.resourceBase.path : entry.candidate.path,
-      roots
-    );
-    if (dir === undefined) continue;
-    const list = skillsByDir.get(dir.path) ?? [];
-    list.push({ name: entry.candidate.name, description: entry.candidate.description });
-    skillsByDir.set(dir.path, list);
-  }
-  for (const dir of state.dirs) {
-    const { scanRoot } = await import("./scan.js");
-    const scanned = await scanRoot(dir.path, ctx.logger);
-    const list = skillsByDir.get(scanned.path) ?? [];
-    for (const skill of scanned.skills) {
-      list.push({ name: skill.name, description: skill.description });
-    }
-    skillsByDir.set(scanned.path, list);
-  }
-  for (const root of builtin) {
     if (skillsByDir.has(root.path)) continue;
     const scanned = await scanRoot(root.path, ctx.logger);
-    skillsByDir.set(scanned.path, scanned.skills.map((skill) => ({
-      name: skill.name,
-      description: skill.description
-    })));
+    for (const skill of scanned.skills) {
+      pushSkill(root.path, skill.name, skill.description);
+    }
   }
-  for (const list of skillsByDir.values()) {
+  const rawByDir = new Map<string, number>();
+  for (const [dirPath, list] of skillsByDir) {
     list.sort((a, b) => a.name.localeCompare(b.name));
+    rawByDir.set(dirPath, list.length);
   }
 
   const autoDirs = new Set(state.dirs.filter((dir) => dir.auto === true).map((dir) => resolve(dir.path)));

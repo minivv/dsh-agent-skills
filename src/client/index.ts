@@ -10,7 +10,7 @@
 // stopped shipping after 0.1.1-rc.2, and the 0.2 client packages type their
 // root context as `@deepseek-ai/cordis`.
 import type { Context as ClientContext } from "@deepseek-ai/cordis";
-import type {} from "@deepseek-ai/dsh-client-ui-slots";
+import type {} from "@deepseek-ai/dsh-client-ui-slots/client";
 // `ctx.slots` (the SlotRegistry service merge) is declared by ui-renderer in
 // the 0.2 client packages.
 import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";

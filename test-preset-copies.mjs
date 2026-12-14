@@ -22,11 +22,20 @@ const SCOPE = ["node_modules", "@deepseek-ai"];
 const HOISTED = ["node_modules", ".pnpm", "node_modules", "@deepseek-ai"];
 const IDS = ["standard", "ptc"];
 
-/** Current layout: `dsh-web-app/presets/<id>.patch.yml`, DSH >= 0.1.7-rc.2. */
+/**
+ * Current layout: `dsh-web-app/presets/<id>.patch.yml`, DSH >= 0.1.7-rc.2.
+ * Since 0.3.0 each file declares `@deepseek-ai/dsh-agent-preset` with a
+ * nested `config.plugins` list and uses DSH's `!!js` YAML tag; takeover must
+ * keep the row's config (for example `customSkillDirs`) untouched.
+ */
 const livePreset = (id) =>
   `- insert:\n    - id: preset-${id}\n      name: '@deepseek-ai/dsh-agent-preset'\n` +
   `      config:\n        id: ${id}\n        plugins:\n` +
-  `          - id: skill-filesystem\n            name: '@deepseek-ai/dsh-skill-filesystem'\n`;
+  `          - id: time-context\n            name: '@deepseek-ai/dsh-time-context'\n` +
+  `          - id: tool-bash\n            name: '@deepseek-ai/dsh-tool-bash'\n` +
+  `            disabled: !!js process.platform === 'win32'\n` +
+  `          - id: skill-filesystem\n            name: '@deepseek-ai/dsh-skill-filesystem'\n` +
+  `            config:\n              customSkillDirs:\n                - !!js process.env.DSH_TEST_SKILLS\n`;
 
 /** Retired layout: `dsh-agent-presets/presets/<id>/agent.cordis.yml`. */
 const retiredPreset = (id) =>
@@ -87,7 +96,10 @@ try {
       total: 2
     });
     for (const file of live) {
-      assert.match(readFileSync(file, "utf8"), /name: dsh-agent-skills\/preset/);
+      const text = readFileSync(file, "utf8");
+      assert.match(text, /name: dsh-agent-skills\/preset/);
+      assert.match(text, /customSkillDirs:\n\s+- !!js process\.env\.DSH_TEST_SKILLS/);
+      assert.match(text, /disabled: !!js process\.platform === 'win32'/);
     }
     assert.equal(readFileSync(retired[0], "utf8"), retiredBefore, "the retired copy must stay untouched");
   }

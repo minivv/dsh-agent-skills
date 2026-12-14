@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AgentSkillsView, DirView, PresetTakeoverStatus } from "../schemas.js";
 import type { AgentSkillsApi } from "./typert-remote.js";
-import type { TranslateNS } from "@deepseek-ai/dsh-client-ui-slots";
+import type { TranslateNS } from "@deepseek-ai/dsh-client-ui-slots/client";
 
 type T = TranslateNS<"agent-skills">;
 
