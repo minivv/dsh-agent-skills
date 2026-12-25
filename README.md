@@ -29,7 +29,7 @@ dsh plugin --profile web add dsh-agent-skills
 
 安装后打开「设置 → Agent Skills」，点击「开启接管 DSH 技能」，再点击「重启 DSH」。
 
-> 兼容性：dsh `0.1.x`（含 0.1.7-rc）、`0.2.x` 与 `0.3.0-rc.1` 起的 0.3.x 都可以用。
+> 兼容性：dsh `0.1.x`（含 0.1.7-rc）、`0.2.x`、`0.3.0-rc.1` 起的 0.3.x 与 `0.4.x`（已验证到 `0.4.0-alpha.1`）都可以用。
 
 ### DSH 插件市场
 
@@ -105,11 +105,12 @@ npm pack --dry-run
 
 ## 兼容性
 
-同一个版本同时支持 DSH 的多条发布线（`0.1.x`、`0.2.x` 与 `0.3.x`，含各条线的 rc / alpha 版本）：
+同一个版本同时支持 DSH 的多条发布线（`0.1.x`、`0.2.x`、`0.3.x` 与 `0.4.x`，含各条线的 rc / alpha 版本，当前验证到 `0.4.0-alpha.1`）：
 
 - wire codec 同时提供旧版读取的 `schema` 和新版要求的 `create()`，客户端与宿主两面共用同一张描述表；
 - 宿主提供的 `@deepseek-ai/*` 依赖按名字解析，`engines.dsh` 与 `peerDependencies` 只是兼容区间声明，不会把旧版依赖装进你的 profile；
 - 客户端构建使用 React 19 类型并保持 React 18/19 运行时兼容，适配 DSH 0.3 起 Web 客户端的 React 19 运行时；
+- DSH 0.4 把 Cordis 关联服务键名从 `remote.<namespace>` 改为 `remote:<namespace>`；当前仍使用旧写法以兼容 0.3.x，0.4 的官方兼容层会将其规范化，等停止支持 0.3.x 后再迁移；
 - 设置页按「目录 + 技能名」聚合来自各个 preset provider 的上报，同一技能不会随挂载的 preset 数量重复显示。
 
 「开启接管 DSH 技能」会自动识别 preset 的三种历史布局，不需要手动指定路径：
